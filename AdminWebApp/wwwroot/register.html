@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="flex justify-evenly h-screen items-center">
-    <form class="w-1/4 min-w-100 m-8" onsubmit="register()">
+    <form class="w-1/4 min-w-100 m-8" onsubmit="register(event)">
         <div class="flex flex-col w-full min-w-100 space-y-4">
             <span class="text-8xl">Register</span>
             <div class="py-8">
@@ -26,12 +26,35 @@
                     <input class="size-5 outline-hidden checked:accent-violet-600" type="checkbox" checked="checked" name="remember"><span class="text-xl px-1">Remember me</span>
                 </label>
             </div>
-            <button type="submit" class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">Login</button>
+            <button type="submit" class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">Register</button>
         </div>
     </form>
     <div class="flex overflow-hidden m-8 rounded-xl aspect-square shadow-[8px_8px_32px]" style="height: stretch">
         <img class="object-cover w-full" src="assets\panel.png" alt="panel">
     </div>
 </div>
+<script>
+    async function register(event) {
+        event.preventDefault();
+
+        const res = await fetch('auth/register', {
+            method: 'POST',
+            headers: {"Content-Type": "application/json"},
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                "FirstName": event.target.fname.value,
+                "LastName": event.target.lname.value,
+                "Email": event.target.email.value,
+                "Password": event.target.password.value,
+            })
+        })
+
+        if (res.status !== 201) {
+            throw new Error(res.statusText);
+        } else {
+            window.location.href = "/";
+        }
+    }
+</script>
 </body>
 </html>

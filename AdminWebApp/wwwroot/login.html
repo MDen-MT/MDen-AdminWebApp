@@ -7,21 +7,22 @@
 </head>
 <body>
 <div class="flex justify-evenly h-screen items-center">
-    <form class="w-1/4 min-w-100 m-8" onsubmit="login()">
+    <form class="w-1/4 min-w-100 m-8" onsubmit="login(event)">
         <div class="flex flex-col w-full min-w-100 space-y-4">
-                <span class="text-8xl">Log in</span>
-                <div class="py-8">
-                    <span class="text-1">Don't have an account?</span>
-                    <a href="/register" class="text-violet-600 hover:text-violet-800">Register here</a>
-                </div>
-                <input class="py-4 px-4 bg-violet-100 rounded-xl border-2 border-violet-300 focus:border-violet-600 focus:outline-hidden" type="text" placeholder="Enter Email" name="email" autocomplete="email" required>
-                <input class="py-4 px-4 bg-violet-100 rounded-xl border-2 border-violet-300 focus:border-violet-600 focus:outline-hidden" type="password" placeholder="Enter Password" name="password" required>
-                <div>
-                    <label class="flex items-center">
-                        <input class="size-5 outline-hidden checked:accent-violet-600" type="checkbox" checked="checked" name="remember"><span class="text-xl px-1">Remember me</span>
-                    </label>
-                </div>
-                <button type="submit" class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">Login</button>
+            <span class="text-8xl">Log in</span>
+            <div class="py-8">
+                <span class="text-1">Don't have an account?</span>
+                <a href="/register" class="text-violet-600 hover:text-violet-800">Register here</a>
+            </div>
+            <input class="py-4 px-4 bg-violet-100 rounded-xl border-2 border-violet-300 focus:border-violet-600 focus:outline-hidden" type="text" placeholder="Enter Email" name="email" autocomplete="email" required>
+            <input class="py-4 px-4 bg-violet-100 rounded-xl border-2 border-violet-300 focus:border-violet-600 focus:outline-hidden" type="password" placeholder="Enter Password" name="password" required>
+            <div class="flex items-center justify-between">
+                <label class="flex items-center">
+                    <input class="size-5 outline-hidden checked:accent-violet-600" type="checkbox" checked="checked" name="remember"><span class="text-xl px-1">Remember me</span>
+                </label>
+                <a href="/" class="text-violet-600 hover:text-violet-800">Forgot password?</a>
+            </div>
+            <button type="submit" class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">Login</button>
         </div>
     </form>
     <div class="flex overflow-hidden m-8 rounded-xl aspect-square shadow-[8px_8px_32px]" style="height: stretch">
@@ -36,21 +37,16 @@
             method: 'POST',
             headers: {"Content-Type": "application/json"},
             credentials: 'same-origin',
-            body: JSON.stringify({})
+            body: JSON.stringify({
+                "Email": event.target.email.value,
+                "Password": event.target.password.value,
+            })
         })
-        
-        if (res.status === 401) {
-            throw new Error("Wrong email or password.");
-            return;
-        }
-        
-        if (res.status === 302) {
-            window.location.href = "/";
-        }
         
         if (!res.ok) {
             throw new Error(res.statusText);
-            return;
+        } else {
+            window.location.href = "/";
         }
     }
 </script>
