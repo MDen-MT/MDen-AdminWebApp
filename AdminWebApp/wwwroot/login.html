@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link href="css/output.css" rel="stylesheet">
 </head>
 <body class="bg-gray-100">
-<div class="flex justify-evenly min-h-[calc(100vh-2rem)] items-center bg-white rounded-xl m-4 shadow-xl/30 panel">
-    <form class="w-full lg:w-1/4 min-w-100 m-8" onsubmit="login(event)">
-        <div class="flex flex-col w-full min-w-100 space-y-4">
-            <span class="text-8xl">Log in</span>
+<div class="flex justify-evenly lg:min-h-[calc(100vh-2rem)] items-center bg-white rounded-xl m-4 shadow-xl/30 panel text-xl">
+    <form class="w-full lg:w-1/4 lg:min-w-100 m-8" onsubmit="login(event)">
+        <div class="flex flex-col w-full lg:min-w-100 space-y-4">
+            <span class="text-7xl lg:text-8xl">Log in</span>
             <div class="py-8">
                 <span class="text-1">Don't have an account?</span>
                 <a href="/register" class="text-violet-600 hover:text-violet-800">Register here</a>
@@ -24,12 +25,11 @@
             <div class="flex items-center justify-between">
                 <label class="flex items-center">
                     <input class="size-5 outline-hidden checked:accent-violet-600" type="checkbox" checked="checked"
-                           name="remember"><span class="text-xl px-1">Remember me</span>
+                           name="remember"><span class="px-1">Remember me</span>
                 </label>
                 <a href="/" class="text-violet-600 hover:text-violet-800">Forgot password?</a>
             </div>
-            <button type="submit"
-                    class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">
+            <button type="submit" class="bg-violet-600 text-white rounded-xl text-3xl py-4 hover:cursor-pointer hover:bg-violet-800">
                 Login
             </button>
         </div>
