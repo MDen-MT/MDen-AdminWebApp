@@ -6,8 +6,8 @@
     <link href="css/output.css" rel="stylesheet">
 </head>
 <body class="bg-gray-100">
-<div class="flex justify-evenly h-full items-center bg-white rounded-xl m-4 shadow-xl/30 panel">
-    <form class="w-1/4 min-w-100 m-8" onsubmit="login(event)">
+<div class="flex justify-evenly min-h-[calc(100vh-2rem)] items-center bg-white rounded-xl m-4 shadow-xl/30 panel">
+    <form class="w-full lg:w-1/4 min-w-100 m-8" onsubmit="login(event)">
         <div class="flex flex-col w-full min-w-100 space-y-4">
             <span class="text-8xl">Log in</span>
             <div class="py-8">
@@ -34,7 +34,7 @@
             </button>
         </div>
     </form>
-    <div class="flex overflow-hidden m-8 rounded-xl aspect-square shadow-[8px_8px_32px]" style="height: stretch">
+    <div class="hidden lg:flex overflow-hidden m-8 rounded-xl shadow-[8px_8px_32px] w-[45%] max-h-[calc(100vh-8rem)]">
         <img class="object-cover w-full" src="assets\panel.png" alt="panel">
     </div>
 </div>
