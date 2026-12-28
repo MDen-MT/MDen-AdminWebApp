@@ -4,6 +4,7 @@ using AdminWebApp.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -21,10 +22,12 @@ builder.Services
     .AddCookie(options =>
     {
         options.LoginPath = "/login";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
-
+        options.SlidingExpiration = true;
+        
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
 
         options.Events.OnValidatePrincipal = async context =>
         {
@@ -144,17 +147,29 @@ app.MapPost("auth/login", async Task<IResult> (LoginRequest req, HttpContext htt
         await db.SaveChangesAsync(ct);
     }
 
+    if (!user.IsActive)
+    {
+        return Results.Forbid();
+    }
+    
     var claims = new List<Claim>
     {
         new(ClaimTypes.NameIdentifier, user.Id.ToString()),
         new(ClaimTypes.Email, user.Email),
         new(ClaimTypes.GivenName, user.FirstName)
     };
-
+    
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    var authProperties = new AuthenticationProperties
+    {
+        IsPersistent = req.RememberMe,
+        ExpiresUtc = req.RememberMe ? DateTimeOffset.UtcNow.AddDays(14) : null
+    };
+    
     await httpContext.SignInAsync(
         CookieAuthenticationDefaults.AuthenticationScheme,
-        new ClaimsPrincipal(identity));
+        new ClaimsPrincipal(identity), 
+        authProperties);
 
     var response = new UserResponse(user.Id, user.FirstName, user.LastName, user.Email, user.TimeOfRegister);
     return Results.Ok(response);
@@ -211,9 +226,16 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
     };
 
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    var authProperties = new AuthenticationProperties
+    {
+        IsPersistent = req.RememberMe,
+        ExpiresUtc = req.RememberMe ? DateTimeOffset.UtcNow.AddDays(14) : null
+    };
+    
     await httpContext.SignInAsync(
         CookieAuthenticationDefaults.AuthenticationScheme,
-        new ClaimsPrincipal(identity));
+        new ClaimsPrincipal(identity),
+        authProperties);
 
     var response = new UserResponse(user.Id, user.FirstName, user.LastName, user.Email, user.TimeOfRegister);
     return Results.Created($"/users/{user.Id}", response);
@@ -294,7 +316,7 @@ usersGroup.MapPut("/unBlock", async (List<string> emails, AppDbContext db) =>
     }
 });
 
-usersGroup.MapPut("/remove", async (List<string> emails, AppDbContext db) =>
+usersGroup.MapDelete("/remove", async ([FromBody] List<string> emails, AppDbContext db) =>
 {
     try
     {
@@ -307,18 +329,33 @@ usersGroup.MapPut("/remove", async (List<string> emails, AppDbContext db) =>
     }
 });
 
+usersGroup.MapDelete("/removeUnverified", async (AppDbContext db) =>
+{
+    try
+    {
+        int count = await db.Users.Where(u => !u.IsVerified).ExecuteDeleteAsync();
+        return Results.Ok(new {count});
+    }
+    catch (Exception e)
+    {
+        return Results.InternalServerError(e.Message);
+    }
+});
+
 app.Run();
 
 public record LoginRequest(
     [Required, EmailAddress] string Email,
-    [Required, MinLength(1)] string Password
+    [Required, MinLength(1)] string Password,
+    bool RememberMe
 );
 
 public record RegisterRequest(
     [Required] string FirstName,
     [Required] string LastName,
     [Required, EmailAddress] string Email,
-    [Required, MinLength(1)] string Password
+    [Required, MinLength(1)] string Password,
+    bool RememberMe
 );
 
 public record UserResponse(

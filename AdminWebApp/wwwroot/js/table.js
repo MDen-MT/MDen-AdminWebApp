@@ -81,6 +81,7 @@ async function getUsers() {
 
 function sortBy(arg) {
     state.sortBy = arg;
+    document.getElementById('dropdown').style.display='none';
     getUsers();
 }
 
@@ -216,6 +217,12 @@ function timeElapsed(isoDateString) {
 
 async function blockUsers() {
     let emails = getCheckedEmails();
+    let emailCount = emails.length;
+    
+    if (emailCount<=0) {
+        warningMessage("Please select users to block.");
+        return;
+    }
 
     const res = await fetch('api/users/block', {
         method: 'PUT',
@@ -225,14 +232,22 @@ async function blockUsers() {
     })
 
     if (!res.ok) {
+        errorMessage("Something went wrong while blocking users.");
         throw new Error(res.statusText);
+    } else {
+        successMessage(`${emailCount} users blocked.`);
+        getUsers();
     }
-
-    getUsers();
 }
 
 async function unBlockUsers() {
     let emails = getCheckedEmails();
+    let emailCount = emails.length;
+
+    if (emailCount<=0) {
+        warningMessage("Please select users to unblock.");
+        return;
+    }
 
     const res = await fetch('api/users/unBlock', {
         method: 'PUT',
@@ -242,31 +257,57 @@ async function unBlockUsers() {
     })
 
     if (!res.ok) {
+        errorMessage("Something went wrong while unblocking users.");
         throw new Error(res.statusText);
+    } else {
+        successMessage(`${emailCount} users unblocked.`);
+        getUsers();
     }
-
-    getUsers();
 }
 
 async function removeUsers() {
     let emails = getCheckedEmails();
+    let emailCount = emails.length;
 
+    if (emailCount<=0) {
+        warningMessage("Please select users to remove.");
+        return;
+    }
+    
     const res = await fetch('api/users/remove', {
-        method: 'PUT',
+        method: 'DELETE',
         headers: {"Content-Type": "application/json"},
         credentials: 'same-origin',
         body: JSON.stringify(emails)
     })
 
     if (!res.ok) {
+        errorMessage("Something went wrong while removing users.");
         throw new Error(res.statusText);
+    } else {
+        successMessage(`${emailCount} users removed.`);
+        getUsers();
     }
-
-    getUsers();
 }
 
 async function removeUnverifiedUsers() {
+    document.getElementById('warning').style.display = '';
+    
+    const res = await fetch('api/users/removeUnverified', {
+        method: 'DELETE',
+        headers: {"Content-Type": "application/json"},
+        credentials: 'same-origin',
+        body: JSON.stringify({})
+    })
 
+    if (!res.ok) {
+        errorMessage("Something went wrong while removing unverified users.");
+        throw new Error(res.statusText);
+    } else {
+        let data = await res.json();
+        successMessage(`${data.count} unverified users removed.`);
+        getUsers();
+    }
 }
 
 function getCheckedEmails() {
@@ -274,6 +315,71 @@ function getCheckedEmails() {
     let emails = checkedRows.map(tr => tr.cells[2]?.textContent.trim());
     return emails;
 }
+
+
+function successMessage(msg) {
+    const div = document.createElement('div');
+    div.classList = "flex flex-col border-2 bg-green-200 border-green-300 px-4 py-2 rounded-xl w-full";
+    
+    const successSpan = document.createElement("span");
+    successSpan.classList = "text-2xl font-semibold";
+    successSpan.innerText = "Success!";
+    div.appendChild(successSpan);
+    
+    const textSpan = document.createElement("span");
+    textSpan.classList = "block wrap-break-word";
+    textSpan.innerText = msg;
+    div.appendChild(textSpan);
+    
+    document.getElementById("info").prepend(div);
+
+    setTimeout(() => {
+        div.remove();
+    }, 3000);
+}
+
+function warningMessage(msg) {
+    const div = document.createElement('div');
+    div.classList = "flex flex-col border-2 bg-amber-200 border-amber-300 px-4 py-2 rounded-xl w-full";
+
+    const warningSpan = document.createElement("span");
+    warningSpan.classList = "text-2xl font-semibold";
+    warningSpan.innerText = "Warning!";
+    div.appendChild(warningSpan);
+
+    const textSpan = document.createElement("span");
+    textSpan.classList = "block wrap-break-word";
+    textSpan.innerText = msg;
+    div.appendChild(textSpan);
+
+    document.getElementById("info").prepend(div);
+
+    setTimeout(() => {
+        div.remove();
+    }, 3000);
+}
+
+function errorMessage(msg) {
+    const div = document.createElement('div');
+    div.classList = "flex flex-col border-2 bg-red-200 border-red-300 px-4 py-2 rounded-xl w-full";
+
+    const warningSpan = document.createElement("span");
+    warningSpan.classList = "text-2xl font-semibold";
+    warningSpan.innerText = "Error!";
+    div.appendChild(warningSpan);
+
+    const textSpan = document.createElement("span");
+    textSpan.classList = "block wrap-break-word";
+    textSpan.innerText = msg;
+    div.appendChild(textSpan);
+
+    document.getElementById("info").prepend(div);
+
+    setTimeout(() => {
+        div.remove();
+    }, 3000);
+}
+
 
 selectAll.addEventListener("change", (event) => {
     userTable.querySelectorAll('input[type="checkbox"]').forEach(element => {
