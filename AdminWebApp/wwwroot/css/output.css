@@ -207,14 +207,41 @@
   .absolute {
     position: absolute;
   }
+  .relative {
+    position: relative;
+  }
   .static {
     position: static;
   }
   .top-0 {
     top: 0px;
   }
+  .top-2 {
+    top: calc(var(--spacing) * 2);
+  }
+  .top-5 {
+    top: calc(var(--spacing) * 5);
+  }
   .top-8 {
     top: calc(var(--spacing) * 8);
+  }
+  .top-20 {
+    top: calc(var(--spacing) * 20);
+  }
+  .top-30 {
+    top: calc(var(--spacing) * 30);
+  }
+  .top-35 {
+    top: calc(var(--spacing) * 35);
+  }
+  .top-35\.5 {
+    top: calc(var(--spacing) * 35.5);
+  }
+  .top-36 {
+    top: calc(var(--spacing) * 36);
+  }
+  .top-40 {
+    top: calc(var(--spacing) * 40);
   }
   .top-62 {
     top: calc(var(--spacing) * 62);
@@ -227,6 +254,57 @@
   }
   .right-12 {
     right: calc(var(--spacing) * 12);
+  }
+  .right-30 {
+    right: calc(var(--spacing) * 30);
+  }
+  .left-10 {
+    left: calc(var(--spacing) * 10);
+  }
+  .left-11 {
+    left: calc(var(--spacing) * 11);
+  }
+  .left-12 {
+    left: calc(var(--spacing) * 12);
+  }
+  .left-20 {
+    left: calc(var(--spacing) * 20);
+  }
+  .left-21 {
+    left: calc(var(--spacing) * 21);
+  }
+  .left-21\.5 {
+    left: calc(var(--spacing) * 21.5);
+  }
+  .left-22 {
+    left: calc(var(--spacing) * 22);
+  }
+  .left-23 {
+    left: calc(var(--spacing) * 23);
+  }
+  .left-24 {
+    left: calc(var(--spacing) * 24);
+  }
+  .left-25 {
+    left: calc(var(--spacing) * 25);
+  }
+  .left-28 {
+    left: calc(var(--spacing) * 28);
+  }
+  .left-30 {
+    left: calc(var(--spacing) * 30);
+  }
+  .left-35 {
+    left: calc(var(--spacing) * 35);
+  }
+  .left-40 {
+    left: calc(var(--spacing) * 40);
+  }
+  .left-55 {
+    left: calc(var(--spacing) * 55);
+  }
+  .left-60 {
+    left: calc(var(--spacing) * 60);
   }
   .m-2 {
     margin: calc(var(--spacing) * 2);
@@ -414,6 +492,10 @@
   }
   .rounded-xl {
     border-radius: var(--radius-xl);
+  }
+  .rounded-t-xl {
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
   }
   .rounded-bl-xl {
     border-bottom-left-radius: var(--radius-xl);
@@ -647,6 +729,14 @@
     -webkit-user-select: all;
     user-select: all;
   }
+  @media (hover: hover) {
+    :is(:where(.group):hover .group-hover\:flex) {
+      display: flex;
+    }
+  }
+  :is(:where(.group):active .group-active\:flex) {
+    display: flex;
+  }
   .checked\:accent-violet-600:checked {
     accent-color: var(--color-violet-600);
   }
@@ -680,6 +770,12 @@
       outline: 2px solid transparent;
       outline-offset: 2px;
     }
+  }
+  .active\:bg-red-300:active {
+    background-color: var(--color-red-300);
+  }
+  .active\:bg-violet-300:active {
+    background-color: var(--color-violet-300);
   }
   @media (width >= 64rem) {
     .lg\:flex {
