@@ -244,7 +244,7 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
         new ClaimsPrincipal(identity),
         authProperties);
 
-    var verifyUrl = $"https://localhost:7060/auth/verify-email?token={token}";
+    var verifyUrl = $"https://mden-hsdhfwetdwdpa2aq.eastasia-01.azurewebsites.net/auth/verify-email?token={token}";
     await GmailTestSender.SendVerificationAsync(user.Email, verifyUrl, ct);
     
     var response = new UserResponse(user.Id, user.FirstName, user.LastName, user.Email, user.TimeOfRegister);
@@ -262,7 +262,7 @@ app.MapGet("/auth/verify-email", async (string? token, AppDbContext db, Cancella
         u => u.EmailVerificationHash == hash, ct);
 
     if (user is null)
-        return Results.BadRequest("Invalid or already used link.");
+        return Results.Redirect("/");
 
     user.IsVerified = true;
     user.EmailVerificationHash = null;
