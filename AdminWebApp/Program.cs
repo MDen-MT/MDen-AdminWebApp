@@ -217,10 +217,7 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
     {
         await db.SaveChangesAsync();
     }
-    catch (DbUpdateException ex) when (ex.InnerException is PostgresException
-                                       {
-                                           SqlState: PostgresErrorCodes.UniqueViolation
-                                       })
+    catch (DbUpdateException ex) when (ex.InnerException is PostgresException{ SqlState: PostgresErrorCodes.UniqueViolation })
     {
         return Results.Conflict(new { error = "An account with this email already exists." });
     }
@@ -269,6 +266,12 @@ app.MapGet("/auth/verify-email", async (string? token, AppDbContext db, Cancella
 
     await db.SaveChangesAsync(ct);
     return Results.Redirect("/table?verified=true");
+});
+
+app.MapPost("auth/logout", async (HttpContext ctx) =>
+{
+    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.NoContent();
 });
 
 var usersGroup = app.MapGroup("/api/users").RequireAuthorization();

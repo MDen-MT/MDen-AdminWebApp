@@ -434,4 +434,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+async function logout() {
+    await fetch('auth/logout', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        credentials: 'same-origin',
+        body: JSON.stringify({})
+    });
+    window.location.reload();
+}
+
 getUsers();
