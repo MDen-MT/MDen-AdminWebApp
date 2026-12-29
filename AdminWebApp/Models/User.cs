@@ -14,5 +14,6 @@ public class User
     public DateTime TimeOfRegister { get; set; }
     public DateTime TimeOfLastActivity { get; set; }
     [Required] public string PasswordHash { get; set; } = string.Empty;
+    public string? EmailVerificationHash { get; set; }
     public NpgsqlTsVector SearchVector { get; private set; } = null!;
 }

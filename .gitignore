@@ -431,3 +431,6 @@ FodyWeavers.xsd
 # JetBrains Rider
 .idea/
 *.sln.iml
+
+AdminWebApp/secrets/
+AdminWebApp/gmail-token/

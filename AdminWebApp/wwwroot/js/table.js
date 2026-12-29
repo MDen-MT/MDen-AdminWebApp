@@ -40,7 +40,9 @@ async function getUsers() {
         const firstName = user.firstName;
         const lastName = user.lastName;
         const email = user.email;
-        const status = user.isActive;
+        const isActive = user.isActive;
+        const isVerified = user.isVerified;
+        const status = isActive ? (isVerified ? "Active" : "Unverified") : "Blocked";
 
         const timeOfRegister = new Date(user.timeOfRegister);
         const joinedDate = timeOfRegister.toDateString();
@@ -52,7 +54,7 @@ async function getUsers() {
         const newRow = userTable.getElementsByTagName('tbody').item(0).insertRow();
         rows.push(newRow);
 
-        if (!status) {
+        if (!isActive) {
             newRow.classList.add('text-gray-400');
         }
 
@@ -73,7 +75,7 @@ async function getUsers() {
         firstNameCell.innerHTML = '<input class="size-5 outline-hidden checked:accent-violet-600 mr-2" type="checkbox" name="select-all">' + firstName;
         lastNameCell.textContent = lastName;
         emailCell.textContent = email;
-        statusCell.textContent = status ? "Active" : "Blocked";
+        statusCell.textContent = status;
         joinedDateCell.textContent = joinedDate + ", " + joinedTime;
         lastActivityTimeCell.textContent = lastActivityTime;
     });
@@ -380,6 +382,27 @@ function errorMessage(msg) {
     }, 3000);
 }
 
+function infoMessage(msg) {
+    const div = document.createElement('div');
+    div.classList = "flex flex-col border-2 bg-blue-200 border-blue-300 px-4 py-2 rounded-xl w-full";
+
+    const warningSpan = document.createElement("span");
+    warningSpan.classList = "text-2xl font-semibold";
+    warningSpan.innerText = "Info";
+    div.appendChild(warningSpan);
+
+    const textSpan = document.createElement("span");
+    textSpan.classList = "block wrap-break-word";
+    textSpan.innerText = msg;
+    div.appendChild(textSpan);
+
+    document.getElementById("info").prepend(div);
+
+    setTimeout(() => {
+        div.remove();
+    }, 3000);
+}
+
 
 selectAll.addEventListener("change", (event) => {
     userTable.querySelectorAll('input[type="checkbox"]').forEach(element => {
@@ -396,6 +419,19 @@ document.getElementById("rows").addEventListener("change", (event) => {
 document.getElementById("search").addEventListener("change", (event) => {
     state.filter = event.target.value;
     getUsers();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+
+    if (params.get("verified")) {
+        infoMessage("Your Account was verified!");
+
+        params.delete("verified");
+
+        window.history.replaceState({}, document.title, url.toString());
+    }
 });
 
 getUsers();

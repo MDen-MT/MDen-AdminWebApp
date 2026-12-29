@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using AdminWebApp.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -205,6 +207,11 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
     };
     user.PasswordHash = hasher.HashPassword(user, req.Password);
 
+    var rawToken = RandomNumberGenerator.GetBytes(32);
+    var token = Convert.ToHexString(rawToken);
+    var emailHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    user.EmailVerificationHash = emailHash;
+
     db.Users.Add(user);
     try
     {
@@ -217,7 +224,7 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
     {
         return Results.Conflict(new { error = "An account with this email already exists." });
     }
-
+    
     var claims = new List<Claim>
     {
         new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -237,8 +244,31 @@ app.MapPost("auth/register", async Task<IResult> (RegisterRequest req, HttpConte
         new ClaimsPrincipal(identity),
         authProperties);
 
+    var verifyUrl = $"https://localhost:7060/auth/verify-email?token={token}";
+    await GmailTestSender.SendVerificationAsync(user.Email, verifyUrl, ct);
+    
     var response = new UserResponse(user.Id, user.FirstName, user.LastName, user.Email, user.TimeOfRegister);
     return Results.Created($"/users/{user.Id}", response);
+});
+
+app.MapGet("/auth/verify-email", async (string? token, AppDbContext db, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(token))
+        return Results.BadRequest("Missing token.");
+    
+    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token.ToString())));
+
+    var user = await db.Users.FirstOrDefaultAsync(
+        u => u.EmailVerificationHash == hash, ct);
+
+    if (user is null)
+        return Results.BadRequest("Invalid or already used link.");
+
+    user.IsVerified = true;
+    user.EmailVerificationHash = null;
+
+    await db.SaveChangesAsync(ct);
+    return Results.Redirect("/table?verified=true");
 });
 
 var usersGroup = app.MapGroup("/api/users").RequireAuthorization();
